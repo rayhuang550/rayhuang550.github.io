@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raymond Huang</title>
+<meta name="description" content="PetVision: a multi-pet feeder that recognizes which pet is at the bowl. 1st place, 2026 IEEE SSCS Arduino Contest.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=JetBrains+Mono:wght@400;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/site.js"></script>
+<script src="../assets/parts.js" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.min.js"}}</script>
+<script type="module" src="../assets/viewer3d.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <nav aria-label="Main"><ul>
+    <li><a class="next" href="force-conditioned-imitation.html" aria-label="Next project: Force-conditioned imitation learning"><i aria-hidden="true">1/4</i>Next<span class="nw"> project</span><span class="arr" aria-hidden="true">&rarr;</span></a></li>
+    <li><a href="../index.html"><i aria-hidden="true">01</i>Home</a></li>
+    <li><a href="../index.html#projects"><i aria-hidden="true">02</i>Projects</a></li>
+    <li><a href="../about.html"><i aria-hidden="true">03</i>About</a></li>
+    <li><a href="../resume.html"><i aria-hidden="true">04</i>Resume</a></li>
+    <li><a href="../contact.html"><i aria-hidden="true">05</i>Contact</a></li>
+  </ul></nav>
+</header>
+<main id="main">
+<section class="head proj">
+  <h1>PetVision: AI-Powered Multi-Pet Feeder</h1>
+  <div class="model m3d" data-glb="../assets/models/petvision.glb" data-label="3D model of the PetVision feeder and its load-cell bowl. Drag to rotate; the buttons switch between assembled and exploded."><img src="../assets/img/petvision/model-poster.jpg" alt="3D model of the PetVision feeder and its load-cell bowl">
+    <script type="application/json" class="m3d-labels">[
+      {"group": "dispenser", "object": "dispenser_original_drum.001", "main": "Dispenser Drum", "sub": null},
+      {"group": "dispenser", "object": "Cube.001", "main": "Arducam", "sub": "Mega 5MP SPI"},
+      {"group": "dispenser", "object": "dispenser_base.006", "main": "Dispenser Base", "sub": null},
+      {"group": "dispenser", "object": "8mm axle", "main": "Axle", "sub": "8×100 mm"},
+      {"group": "dispenser", "object": "Bearing", "main": "Bearing", "sub": "608-2RS"},
+      {"group": "dispenser", "object": "5mm to 8mm shaft coupler", "main": "Shaft Coupler", "sub": "5 mm → 8 mm"},
+      {"group": "dispenser", "object": "screw", "main": "Screws", "sub": "×2 M4×30 mm"},
+      {"group": "dispenser", "object": "dispenser_stand.006", "main": "Dispenser Stand", "sub": null},
+      {"group": "dispenser", "object": "washer", "main": "Washers", "sub": "×2"},
+      {"group": "dispenser", "object": "Stepper motor 28BYJ-48 5V.001", "main": "Stepper Motor", "sub": "28BYJ-48 · 5 V"},
+      {"group": "dispenser", "object": "Nut", "main": "Nuts", "sub": "×2 M4"},
+      {"group": "loadcell", "object": "Bolt.005", "main": "Screws", "sub": "×2 M4×16 mm"},
+      {"group": "loadcell", "object": "loadcell_platform", "main": "Scale Platform", "sub": null},
+      {"group": "loadcell", "object": "Cube", "main": "Load Cell", "sub": "2 kg"},
+      {"group": "loadcell", "object": "loadcell_base", "main": "Scale Base", "sub": null},
+      {"group": "loadcell", "object": "Bolt.007", "main": "Screws", "sub": "×2 M5×20 mm"}
+    ]</script>
+  </div>
+  <div class="meta">
+    <div class="what"><div class="lab">What it is</div><p>A pet feeder that uses a camera to recognize which pet is at the bowl, then dispenses that pet's food and portion.</p></div>
+    <div><div class="lab">Area</div><p>Embedded, computer vision</p></div>
+    <div><div class="lab">Stack</div><p>ESP32-S3, C++, FreeRTOS, Python, YOLO, DINOv2, React, Firebase</p></div>
+    <div><div class="lab">Award</div><p><a class="link" href="https://arduino-contest.sscs.ieee.org/winners">1st place, IEEE SSCS Arduino Contest 2026</a></p></div>
+    <div><div class="lab">Timeline</div><p>June to August 2026</p></div>
+    <div><div class="lab">Code</div><p><a class="link" href="https://github.com/rayhuang550/PetVision">github.com/rayhuang550/PetVision</a></p></div>
+  </div>
+</section>
+
+<section class="part"><h2>Demo</h2><div class="prose">
+  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/YFk6PmLXg7M" title="PetVision demo video" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+</div></section>
+
+<section class="part"><h2>How it works</h2><div class="prose subs">
+  <p>PetVision has three parts: the feeder, a vision host on a computer on the same network, and a companion web app. The feeder takes a photo every second and sends it to the vision host, which crops the pet with YOLO and returns a DINOv2 embedding of the crop. The ESP32 compares that embedding with the saved reference photos of each pet to decide who is at the bowl. Firebase connects the feeder to the app.</p>
+  <figure class="fig"><img src="../assets/img/petvision/architecture.png" alt="System diagram: the ESP32-S3 sends photos to the Vision Host (YOLO and DINOv2) and gets embeddings back; it exchanges commands, config, history and status with a Firebase backend, which syncs with the React companion app." loading="lazy"><figcaption>How the parts talk to each other</figcaption></figure>
+
+  <h3>Hardware</h3>
+  <p>The feeder is built around a Waveshare ESP32-S3 board, with an Arducam Mega 5MP camera on SPI and a NAU7802 reading a 2 kg load cell on I2C. A 28BYJ-48 stepper, driven by a ULN2003, turns a dispenser with two hoppers, one for each pet's food.</p>
+  <p>The same motor selects the hopper and meters the food. It moves to the hopper's closed position, then oscillates between that hopper's open and closed positions. The dispenser and the load-cell mount are 3D printed.</p>
+  <figure class="fig"><img src="../assets/img/petvision/wiring.png" alt="Wiring schematic: load cell to NAU7802 on GPIO 8 and 9, Arducam Mega on SPI GPIO 10 to 13, ULN2003 stepper driver on GPIO 39 to 42 driving a 28BYJ-48 motor." loading="lazy"><figcaption>Wiring</figcaption></figure>
+  <p>We also designed a PCB in KiCad that puts this circuit on one board. The ESP32-S3 dev board plugs into it, and it carries the NAU7802, the ULN2003, a USB-C power input, and connectors for the stepper and the load cell. It didn't make it into the final build because of time constraints.</p>
+  <figure class="fig half"><img src="../assets/img/petvision/pcb.jpg" alt="KiCad 3D view of the PetVision PCB: headers for the ESP32-S3 dev board in the middle, the ULN2003 and a 5-pin stepper connector top left, a USB-C power input at the top, and the NAU7802 with a 4-pin load-cell connector bottom right." loading="lazy"><figcaption>KiCad 3D view of the PCB</figcaption></figure>
+
+  <h3>Firmware</h3>
+  <p>The firmware is written in C++ on FreeRTOS. Two tasks on one core handle the network: one streams commands from Firebase, and the other sends status updates and runs pet recognition. A higher-priority task on the other core runs feeding, which drives the motor and reads the load cell.</p>
+  <p>Before feeding, the firmware checks that the current time is inside one of the pet's feeding windows and that the pet is under its daily limit, using that day's dispense history from Firebase. It then weighs the bowl. If there is leftover food from a different pet, the feed is held. If the leftover food is the same pet's, it only tops up to the portion size.</p>
+  <p>To dispense, the motor moves to the pet's hopper and opens it in 150 ms pulses, weighing the bowl after each one, until the bowl is within 1 g of the target. During dispensing the NAU7802 runs at 80 SPS with a 3-sample median. After feeding, the bowl is weighed again, and both the dispensed and eaten amounts are saved to the pet's history.</p>
+  <figure class="fig flow">
+    <div class="flow-grid">
+      <div class="step"><b>Feed request</b>Pet recognized, or requested in the app</div>
+      <div class="step gate"><b>Schedule</b>Inside a feeding window (skipped for app requests)</div>
+      <div class="step gate"><b>Bowl</b>Empty, or holding this pet's leftovers</div>
+      <div class="step gate"><b>Daily limit</b>Today's total is under the limit</div>
+      <div class="step"><b>Dispense</b>Turn to the hopper, pulse until within 1 g</div>
+      <div class="step"><b>Log</b>Dispensed amount, then eaten amount</div>
+      <div class="held"><b>Held</b>If a check fails, the reason is written back to Firebase and shown in the app</div>
+    </div>
+    <figcaption>Feeding steps in the firmware</figcaption>
+  </figure>
+  <p>Setup and testing are done through a serial console, with commands for zeroing and calibrating the scale, saving each hopper's motor positions, and checking the camera and the vision host connection.</p>
+
+  <h3>Vision host</h3>
+  <p>The vision host is a Python FastAPI service on a computer with a GPU. For each photo, YOLO detects the animals and crops each one, and DINOv2 turns each crop into an embedding. The response includes the embeddings, the number of pets found, and each box's height relative to the photo. A web page shows recent requests with their crops, scores and response times for debugging.</p>
+  <figure class="fig"><img src="../assets/img/petvision/vision-host.jpg" alt="Vision host debug page for one request: 640 by 480 JPEG from the feeder, 24.7 ms latency, one cat detected at YOLO confidence 0.51, matched to Minnow with similarity 0.757 against 0.368 for Tisch." loading="lazy"><figcaption>Debug page for one photo from the feeder</figcaption></figure>
+  <p>Each pet is added in the app with a few reference photos. The feeder downloads them from Firebase Storage, gets their embeddings from the vision host, and stores them in flash. To identify a pet, the ESP32 takes the cosine similarity between the new embedding and every stored one, and the pet with the closest reference photo is the match.</p>
+  <p>Feeding starts only after the same pet is matched in two of the last three photos. A photo counts only if it has exactly one pet, a similarity of at least 0.20, and a box at least a quarter of the frame height, which filters out pets far from the bowl. A photo with two pets resets the count. Once two photos agree, their embeddings are averaged and matched again before feeding.</p>
+  <p>To test recognition, I gave the system three reference photos of each of two cats and ran it on 46 other photos of them. All 46 were matched to the right cat.</p>
+  <div class="lab">Reference photos</div>
+  <div class="reid-grid refs">
+    <figure><img src="../assets/img/petvision/reid/ref-a1.jpg" alt="Reference photo of cat A" loading="lazy"><figcaption>Cat A</figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/ref-a2.jpg" alt="Reference photo of cat A" loading="lazy"><figcaption>Cat A</figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/ref-a3.jpg" alt="Reference photo of cat A" loading="lazy"><figcaption>Cat A</figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/ref-b1.jpg" alt="Reference photo of cat B" loading="lazy"><figcaption>Cat B</figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/ref-b2.jpg" alt="Reference photo of cat B" loading="lazy"><figcaption>Cat B</figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/ref-b3.jpg" alt="Reference photo of cat B" loading="lazy"><figcaption>Cat B</figcaption></figure>
+  </div>
+  <div class="lab">Test photos, with their similarity to each cat</div>
+  <div class="reid-grid refs">
+    <figure><img src="../assets/img/petvision/reid/q05.jpg" alt="Test photo of cat A: similarity 0.79 to cat A and 0.52 to cat B" loading="lazy"><figcaption>Cat A<span class="sim a"><em>A</em><b><i style="width:79%"></i></b><em>0.79</em></span><span class="sim b"><em>B</em><b><i style="width:52%"></i></b><em>0.52</em></span></figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/q16.jpg" alt="Test photo of cat A: similarity 0.72 to cat A and 0.51 to cat B" loading="lazy"><figcaption>Cat A<span class="sim a"><em>A</em><b><i style="width:72%"></i></b><em>0.72</em></span><span class="sim b"><em>B</em><b><i style="width:51%"></i></b><em>0.51</em></span></figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/q01.jpg" alt="Test photo of cat A: similarity 0.60 to cat A and 0.57 to cat B" loading="lazy"><figcaption>Cat A<span class="sim a"><em>A</em><b><i style="width:60%"></i></b><em>0.60</em></span><span class="sim b"><em>B</em><b><i style="width:57%"></i></b><em>0.57</em></span></figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/q40.jpg" alt="Test photo of cat B: similarity 0.51 to cat A and 0.71 to cat B" loading="lazy"><figcaption>Cat B<span class="sim a"><em>A</em><b><i style="width:51%"></i></b><em>0.51</em></span><span class="sim b"><em>B</em><b><i style="width:71%"></i></b><em>0.71</em></span></figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/q44.jpg" alt="Test photo of cat B: similarity 0.35 to cat A and 0.66 to cat B" loading="lazy"><figcaption>Cat B<span class="sim a"><em>A</em><b><i style="width:35%"></i></b><em>0.35</em></span><span class="sim b"><em>B</em><b><i style="width:66%"></i></b><em>0.66</em></span></figcaption></figure>
+    <figure><img src="../assets/img/petvision/reid/q45.jpg" alt="Test photo of cat B: similarity 0.51 to cat A and 0.76 to cat B" loading="lazy"><figcaption>Cat B<span class="sim a"><em>A</em><b><i style="width:51%"></i></b><em>0.51</em></span><span class="sim b"><em>B</em><b><i style="width:76%"></i></b><em>0.76</em></span></figcaption></figure>
+  </div>
+  <figure class="fig sim-chart">
+    <div class="key"><span class="a">Photos of cat A (39)</span><span class="b">Photos of cat B (7)</span></div>
+    <svg class="chart" viewBox="0 0 520 460" role="img" aria-labelledby="sim-title">
+<title id="sim-title">Similarity of each of the 46 test photos to cat A (x axis) and cat B (y axis). All 39 photos of cat A fall below the diagonal and all 7 photos of cat B fall above it.</title>
+<line class="grid" x1="58.0" y1="14" x2="58.0" y2="408"/>
+<line class="grid" x1="58" y1="408.0" x2="504" y2="408.0"/>
+<text class="tick" x="58.0" y="426" text-anchor="middle">0.3</text>
+<text class="tick" x="50" y="412.0" text-anchor="end">0.3</text>
+<line class="grid" x1="139.1" y1="14" x2="139.1" y2="408"/>
+<line class="grid" x1="58" y1="336.4" x2="504" y2="336.4"/>
+<text class="tick" x="139.1" y="426" text-anchor="middle">0.4</text>
+<text class="tick" x="50" y="340.4" text-anchor="end">0.4</text>
+<line class="grid" x1="220.2" y1="14" x2="220.2" y2="408"/>
+<line class="grid" x1="58" y1="264.7" x2="504" y2="264.7"/>
+<text class="tick" x="220.2" y="426" text-anchor="middle">0.5</text>
+<text class="tick" x="50" y="268.7" text-anchor="end">0.5</text>
+<line class="grid" x1="301.3" y1="14" x2="301.3" y2="408"/>
+<line class="grid" x1="58" y1="193.1" x2="504" y2="193.1"/>
+<text class="tick" x="301.3" y="426" text-anchor="middle">0.6</text>
+<text class="tick" x="50" y="197.1" text-anchor="end">0.6</text>
+<line class="grid" x1="382.4" y1="14" x2="382.4" y2="408"/>
+<line class="grid" x1="58" y1="121.5" x2="504" y2="121.5"/>
+<text class="tick" x="382.4" y="426" text-anchor="middle">0.7</text>
+<text class="tick" x="50" y="125.5" text-anchor="end">0.7</text>
+<line class="grid" x1="463.5" y1="14" x2="463.5" y2="408"/>
+<line class="grid" x1="58" y1="49.8" x2="504" y2="49.8"/>
+<text class="tick" x="463.5" y="426" text-anchor="middle">0.8</text>
+<text class="tick" x="50" y="53.8" text-anchor="end">0.8</text>
+<line class="axis" x1="58" y1="408" x2="504" y2="408"/>
+<line class="axis" x1="58" y1="14" x2="58" y2="408"/>
+<line class="diag" x1="58.0" y1="408.0" x2="504.0" y2="14.0"/>
+<text class="note" x="106.7" y="49.8">Closer to cat B</text>
+<text class="note" x="487.8" y="368.6" text-anchor="end">Closer to cat A</text>
+<text class="axt" x="281.0" y="452" text-anchor="middle">Similarity to cat A</text>
+<text class="axt" transform="translate(14 211.0) rotate(-90)" text-anchor="middle">Similarity to cat B</text>
+<circle class="dot a" cx="300.5" cy="211.7" r="4.5"><title>Test photo 1, cat A: 0.60 to cat A, 0.57 to cat B</title></circle>
+<circle class="dot a" cx="433.5" cy="294.8" r="4.5"><title>Test photo 2, cat A: 0.76 to cat A, 0.46 to cat B</title></circle>
+<circle class="dot a" cx="371.0" cy="240.4" r="4.5"><title>Test photo 3, cat A: 0.69 to cat A, 0.53 to cat B</title></circle>
+<circle class="dot a" cx="437.5" cy="228.2" r="4.5"><title>Test photo 4, cat A: 0.77 to cat A, 0.55 to cat B</title></circle>
+<circle class="dot a" cx="457.8" cy="252.5" r="4.5"><title>Test photo 5, cat A: 0.79 to cat A, 0.52 to cat B</title></circle>
+<circle class="dot a" cx="421.3" cy="310.6" r="4.5"><title>Test photo 6, cat A: 0.75 to cat A, 0.44 to cat B</title></circle>
+<circle class="dot a" cx="345.1" cy="205.3" r="4.5"><title>Test photo 7, cat A: 0.65 to cat A, 0.58 to cat B</title></circle>
+<circle class="dot a" cx="393.7" cy="274.0" r="4.5"><title>Test photo 8, cat A: 0.71 to cat A, 0.49 to cat B</title></circle>
+<circle class="dot a" cx="383.2" cy="282.6" r="4.5"><title>Test photo 9, cat A: 0.70 to cat A, 0.47 to cat B</title></circle>
+<circle class="dot a" cx="414.8" cy="305.6" r="4.5"><title>Test photo 10, cat A: 0.74 to cat A, 0.44 to cat B</title></circle>
+<circle class="dot a" cx="378.3" cy="190.2" r="4.5"><title>Test photo 11, cat A: 0.69 to cat A, 0.60 to cat B</title></circle>
+<circle class="dot a" cx="469.1" cy="288.4" r="4.5"><title>Test photo 12, cat A: 0.81 to cat A, 0.47 to cat B</title></circle>
+<circle class="dot a" cx="448.0" cy="263.3" r="4.5"><title>Test photo 13, cat A: 0.78 to cat A, 0.50 to cat B</title></circle>
+<circle class="dot a" cx="367.8" cy="281.2" r="4.5"><title>Test photo 14, cat A: 0.68 to cat A, 0.48 to cat B</title></circle>
+<circle class="dot a" cx="323.2" cy="329.9" r="4.5"><title>Test photo 15, cat A: 0.63 to cat A, 0.41 to cat B</title></circle>
+<circle class="dot a" cx="395.3" cy="254.7" r="4.5"><title>Test photo 16, cat A: 0.72 to cat A, 0.51 to cat B</title></circle>
+<circle class="dot a" cx="333.7" cy="345.0" r="4.5"><title>Test photo 17, cat A: 0.64 to cat A, 0.39 to cat B</title></circle>
+<circle class="dot a" cx="289.1" cy="317.0" r="4.5"><title>Test photo 18, cat A: 0.58 to cat A, 0.43 to cat B</title></circle>
+<circle class="dot a" cx="380.7" cy="335.6" r="4.5"><title>Test photo 19, cat A: 0.70 to cat A, 0.40 to cat B</title></circle>
+<circle class="dot a" cx="358.8" cy="271.2" r="4.5"><title>Test photo 20, cat A: 0.67 to cat A, 0.49 to cat B</title></circle>
+<circle class="dot a" cx="355.6" cy="280.5" r="4.5"><title>Test photo 21, cat A: 0.67 to cat A, 0.48 to cat B</title></circle>
+<circle class="dot a" cx="302.9" cy="335.6" r="4.5"><title>Test photo 22, cat A: 0.60 to cat A, 0.40 to cat B</title></circle>
+<circle class="dot a" cx="315.1" cy="322.8" r="4.5"><title>Test photo 23, cat A: 0.62 to cat A, 0.42 to cat B</title></circle>
+<circle class="dot a" cx="282.6" cy="350.0" r="4.5"><title>Test photo 24, cat A: 0.58 to cat A, 0.38 to cat B</title></circle>
+<circle class="dot a" cx="404.3" cy="285.5" r="4.5"><title>Test photo 25, cat A: 0.73 to cat A, 0.47 to cat B</title></circle>
+<circle class="dot a" cx="422.9" cy="257.6" r="4.5"><title>Test photo 26, cat A: 0.75 to cat A, 0.51 to cat B</title></circle>
+<circle class="dot a" cx="424.5" cy="311.3" r="4.5"><title>Test photo 27, cat A: 0.75 to cat A, 0.43 to cat B</title></circle>
+<circle class="dot a" cx="386.4" cy="327.8" r="4.5"><title>Test photo 28, cat A: 0.70 to cat A, 0.41 to cat B</title></circle>
+<circle class="dot a" cx="409.9" cy="298.4" r="4.5"><title>Test photo 29, cat A: 0.73 to cat A, 0.45 to cat B</title></circle>
+<circle class="dot a" cx="409.9" cy="301.3" r="4.5"><title>Test photo 30, cat A: 0.73 to cat A, 0.45 to cat B</title></circle>
+<circle class="dot a" cx="378.3" cy="276.9" r="4.5"><title>Test photo 31, cat A: 0.69 to cat A, 0.48 to cat B</title></circle>
+<circle class="dot a" cx="461.8" cy="265.4" r="4.5"><title>Test photo 32, cat A: 0.80 to cat A, 0.50 to cat B</title></circle>
+<circle class="dot a" cx="412.4" cy="266.9" r="4.5"><title>Test photo 33, cat A: 0.74 to cat A, 0.50 to cat B</title></circle>
+<circle class="dot a" cx="355.6" cy="272.6" r="4.5"><title>Test photo 34, cat A: 0.67 to cat A, 0.49 to cat B</title></circle>
+<circle class="dot a" cx="341.0" cy="377.2" r="4.5"><title>Test photo 35, cat A: 0.65 to cat A, 0.34 to cat B</title></circle>
+<circle class="dot a" cx="336.1" cy="299.8" r="4.5"><title>Test photo 36, cat A: 0.64 to cat A, 0.45 to cat B</title></circle>
+<circle class="dot a" cx="236.4" cy="385.8" r="4.5"><title>Test photo 37, cat A: 0.52 to cat A, 0.33 to cat B</title></circle>
+<circle class="dot a" cx="371.0" cy="280.5" r="4.5"><title>Test photo 38, cat A: 0.69 to cat A, 0.48 to cat B</title></circle>
+<circle class="dot a" cx="355.6" cy="360.7" r="4.5"><title>Test photo 39, cat A: 0.67 to cat A, 0.37 to cat B</title></circle>
+<circle class="dot b" cx="224.2" cy="117.2" r="4.5"><title>Test photo 40, cat B: 0.51 to cat A, 0.71 to cat B</title></circle>
+<circle class="dot b" cx="151.3" cy="127.2" r="4.5"><title>Test photo 41, cat B: 0.41 to cat A, 0.69 to cat B</title></circle>
+<circle class="dot b" cx="161.0" cy="175.9" r="4.5"><title>Test photo 42, cat B: 0.43 to cat A, 0.62 to cat B</title></circle>
+<circle class="dot b" cx="150.4" cy="108.6" r="4.5"><title>Test photo 43, cat B: 0.41 to cat A, 0.72 to cat B</title></circle>
+<circle class="dot b" cx="95.3" cy="153.0" r="4.5"><title>Test photo 44, cat B: 0.35 to cat A, 0.66 to cat B</title></circle>
+<circle class="dot b" cx="225.9" cy="82.1" r="4.5"><title>Test photo 45, cat B: 0.51 to cat A, 0.76 to cat B</title></circle>
+<circle class="dot b" cx="127.7" cy="163.0" r="4.5"><title>Test photo 46, cat B: 0.39 to cat A, 0.64 to cat B</title></circle>
+</svg>
+    <figcaption>Similarity of all 46 test photos to each cat</figcaption>
+  </figure>
+
+  <h3>Companion app</h3>
+  <p>The companion app is an installable React web app hosted on Firebase. It is used to add pets and reference photos, set each pet's hopper, portion size, daily limit and feeding windows, request a feed, and view feeding history. Manual feeds skip the schedule check but still check the bowl and the daily limit.</p>
+  <p>Commands go through the Firebase Realtime Database. The app writes a command, and the feeder streams it, runs it, and writes back the result, including the reason when a feed is held.</p>
+  <div class="phones">
+    <figure><img src="../assets/img/petvision/app-home.jpg" alt="App home screen: 2 meals dispensed today, a timeline of today's feeds for Tisch and Minnow, and a card for Tisch at 20 of 60 g." loading="lazy"><figcaption>Home</figcaption></figure>
+    <figure><img src="../assets/img/petvision/app-diet.jpg" alt="Diet settings for a pet: name, hopper 2 renal prescription diet, 20 g target, 60 g per day allotment, and feeding windows." loading="lazy"><figcaption>Diet settings</figcaption></figure>
+    <figure><img src="../assets/img/petvision/app-photos.jpg" alt="Photos tab with three reference photos of an orange cat, each outlined in green to show one pet was detected." loading="lazy"><figcaption>Reference photos</figcaption></figure>
+    <figure><img src="../assets/img/petvision/app-trends.jpg" alt="Feeding trends: grams per day for Tisch and Minnow over 7 days, and a bar chart of dispensed and eaten amounts for Tisch." loading="lazy"><figcaption>Feeding trends</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="part"><h2>Results</h2><div class="prose">
+  <p>PetVision won 1st place in the post-secondary category of the 2026 IEEE SSCS Arduino Contest, where the theme was an electronics project that solves a daily challenge. The award was $1,000 and a travel grant of US$2,000 for each of our three team members to attend an SSCS flagship conference.</p>
+  <figure class="fig"><img src="../assets/img/petvision/sscs-winners.jpg" alt="Screenshots from the 2026 SSCS Arduino Contest winners page: the post-secondary 1st place, a $1000 prize plus a travel grant, shown with the PetVision video, and the travel grant table listing PetVision first at 3 x US$2000 per student." loading="lazy"><figcaption>From the contest's <a class="link" href="https://arduino-contest.sscs.ieee.org/winners">winners page</a></figcaption></figure>
+</div></section>
+</main>
+</body>
+</html>

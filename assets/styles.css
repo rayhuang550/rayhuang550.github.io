@@ -1,0 +1,494 @@
+/* Raymond Huang ePortfolio.
+   One typeface at one weight, a white page, hairlines, one cobalt blue for links and actions.
+   Every page sits on the same 12-column grid, edge to edge, with a fluid gutter. */
+
+:root{
+  --ink:#000;--mute:#5B5B5B;--rule:#8A8A8A;--line:#CFCFCF;--hair:#E6E6E6;
+  --tile:#F1F1F1;--cream:#FBFAF3;--acc:#1F4FD8;--deep:#141A2E;
+  --todo:#FFF4B8; /* highlight for placeholder text; delete the .todo rule when none are left */
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+
+  --g:clamp(14px,1.9vw,30px);        /* page gutter and column gap */
+  --gap:clamp(6px,.55vw,10px);       /* gap between tiles */
+  --top:clamp(36px,6.4vw,96px);      /* room under the tabs before a page's headline */
+  --sec:clamp(56px,7vw,112px);       /* space that closes a section */
+
+  --label:12.5px;
+  --read:clamp(16px,1.15vw,18px);    /* long-form reading text */
+  --row:clamp(20px,2vw,28px);        /* row and section titles */
+  --title:clamp(26px,2.9vw,42px);
+  --h1:clamp(34px,5vw,76px);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;display:flex;flex-direction:column;background:#fff;color:var(--ink);
+  font:400 15px/1.5 "Bricolage Grotesque",Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+main{flex:1}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+h1,h2,h3{font-weight:400;text-wrap:balance}
+p{text-wrap:pretty}
+img,video{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--acc);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:10px;top:10px;z-index:30;background:#fff;padding:6px 10px}
+.todo{background:var(--todo)}
+.link{color:var(--acc);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.link:hover{text-decoration-thickness:2px}
+
+/* ---------- top bar: sticky numbered tabs hanging from the top edge; the page shows through the gaps ---------- */
+.bar{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-end;padding:0 var(--g);pointer-events:none}
+.bar ul{display:flex;justify-content:flex-end;align-items:flex-start;flex-wrap:wrap;gap:3px}
+.bar a{display:block;padding:13px 12px 7px;pointer-events:auto;white-space:nowrap;font-size:14px;line-height:1.45;
+  background:rgba(226,226,226,.55);-webkit-backdrop-filter:blur(8px) saturate(1.5);backdrop-filter:blur(8px) saturate(1.5);
+  transition:padding .2s ease,margin .2s ease,background-color .2s ease,color .2s ease}
+.bar a i{font:400 10px/1 var(--mono);font-style:normal;color:var(--mute);margin-right:6px;vertical-align:1px;transition:color .2s ease}
+.bar a[aria-current]{background-color:rgba(251,250,243,.8);box-shadow:inset 0 -2px 0 var(--acc)}
+/* project pages: "Next project" tab, set apart to the left of Home */
+.bar li:has(.next){margin-right:9px}
+.bar a.next{background-color:var(--acc);color:#fff}
+.bar a.next i{color:rgba(255,255,255,.72)}
+.bar .arr{display:inline-block;margin-left:7px;transition:transform .2s ease}
+@media(hover:hover){
+  /* the tab drops 7px; the matching negative margin keeps the bar's height, so nothing below moves */
+  .bar a:hover{padding-bottom:14px;margin-bottom:-7px;background-color:rgba(170,170,170,.72)}
+  .bar a:hover i{color:#333}
+  .bar a[aria-current]:hover{background-color:rgba(251,250,243,.8)}
+  .bar a.next:hover{background-color:var(--deep)}
+  .bar a.next:hover i{color:rgba(255,255,255,.72)}
+  .bar a.next:hover .arr{transform:translateX(4px)}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* ---------- page transitions: the old page fades out and the new one fades up, with no blank page between;
+   the top bar stays put. assets/site.js names the [data-grow] parts that grow into the next page:
+   class "pic" (picture into header picture) or "page" (card into the whole page). ---------- */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .bar{view-transition-name:bar}
+  /* the bar stays above the other moving parts; otherwise a page's <main>, which comes later in the document, is
+     drawn over it, and on the home page opened at #projects the grey band under the bar hid it mid-transition */
+  ::view-transition-group(bar){z-index:1}
+  ::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  ::view-transition-image-pair(*.pic),::view-transition-image-pair(*.page){overflow:hidden}
+  /* tile (4:5) and header picture (16:9) differ in shape: crop both to the moving box */
+  ::view-transition-old(*.pic),::view-transition-new(*.pic){height:100%;object-fit:cover}
+  /* card into page: the card hands over quickly, then the page fills the growing box */
+  ::view-transition-group(*.page){animation-duration:.5s}
+  ::view-transition-old(*.page){animation:vt-out .14s ease-out both}
+  ::view-transition-new(*.page){animation:vt-show .26s ease-out .04s both}
+  /* keep last: anything without a partner on the other page fades like the page itself */
+  ::view-transition-old(root),::view-transition-old(*):only-child{animation:vt-out .16s ease-in both}
+  ::view-transition-new(root),::view-transition-new(*):only-child{animation:vt-in .34s cubic-bezier(.2,.7,.2,1) .06s both}
+}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-show{from{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- label blocks: small grey label over a hairline, then the value ---------- */
+.lab{font-size:var(--label);line-height:1.45;color:var(--mute);border-bottom:1px solid var(--rule);padding-bottom:7px;margin-bottom:10px}
+.meta{display:grid;grid-template-columns:minmax(0,1fr);gap:20px var(--g);align-content:start}
+.meta>div{min-width:0}
+.meta p{font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
+.meta.strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cols2,.cols4{display:grid;gap:26px var(--g)}
+.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cols2 p:last-child,.cols4 p:last-child{margin-bottom:0}
+
+/* ---------- page header ---------- */
+.head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);padding:var(--top) var(--g) var(--sec)}
+.head>*{grid-column:1/-1}
+.head h1{font-size:var(--h1);line-height:.98;letter-spacing:-.03em;max-width:17em}
+.head h1 span{display:block;color:var(--mute)}
+.head>.meta{margin-top:clamp(36px,5vw,80px)}
+.lede{font-size:clamp(18px,1.75vw,26px);line-height:1.28;letter-spacing:-.012em;margin-top:clamp(18px,2vw,30px)}
+
+/* project pages: title on top, then the picture on the left and the facts column on the right.
+   The first fact, "What it is", is one sentence in reading-size text. */
+.head.proj h1{grid-column:1/11}
+.head.proj .model,.head.proj .comp{grid-column:1/8;grid-row:2;margin-top:clamp(32px,4vw,64px)}
+.head.proj .meta{grid-column:8/-1;grid-row:2;align-self:start;margin-top:clamp(32px,4vw,64px);padding-left:clamp(0px,2.4vw,48px)}
+.head.proj .what p{font-size:var(--read);line-height:1.4}
+.model{width:100%;aspect-ratio:16/9;object-fit:cover;background:var(--tile)}
+/* interactive 3D in the header slot (assets/viewer3d.js): the poster image shows until the first frame is drawn */
+.m3d{position:relative;overflow:hidden;cursor:grab;user-select:none;-webkit-user-select:none}
+.m3d:active{cursor:grabbing}
+.m3d>canvas,.m3d>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.m3d>img{object-fit:cover;transition:opacity .4s ease;pointer-events:none}
+.m3d.ready>img{opacity:0}
+.m3d.failed>canvas,.m3d.failed>.vw-hint,.m3d.failed>.vw-load{display:none}
+.vw-hint,.vw-load{position:absolute;right:12px;bottom:10px;font:400 11.5px/1 var(--mono);color:var(--mute);pointer-events:none;transition:opacity .5s ease}
+.m3d.used .vw-hint{opacity:0}
+/* exploded-view callouts: ink dot and leader, name over a grey mono spec */
+.vw-lines,.vw-labels{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.vw-lines polyline{fill:none;stroke:#1d1e20;stroke-width:1}
+.vw-lines circle{fill:#1d1e20}
+.vw-label{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform,opacity}
+.vw-label.l{text-align:right}
+.vw-main{display:block;font-size:14px;line-height:18px;letter-spacing:-.005em}
+.vw-sub{display:block;font:400 11px/14px var(--mono);color:var(--mute)}
+.vw-compact .vw-main{font-size:12px;line-height:15px}
+.vw-label.in .vw-main,.vw-label.in .vw-sub{display:inline}
+.vw-label.in .vw-sub{margin-left:7px}
+.vw-compact .vw-sub{display:none}
+/* header picture with a one-line caption: the figure takes the picture's place in the grid */
+.head.proj>figure{grid-column:1/8;grid-row:2;margin-top:clamp(32px,4vw,64px)}
+.head.proj>figure>.model{margin-top:0}
+.head.proj>figure>figcaption{margin-top:9px;font-size:var(--label);line-height:1.45;color:var(--mute)}
+.vw-load{left:12px;right:auto}
+.vw-ui{position:absolute;left:12px;top:12px;display:flex;gap:3px}
+.vw-ui button{padding:9px 11px 7px;font:400 12px/1.2 var(--mono);background-color:rgba(226,226,226,.55);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background-color .2s ease}
+.vw-ui button[aria-pressed="true"]{background-color:rgba(251,250,243,.8);box-shadow:inset 0 -2px 0 var(--acc)}
+@media(hover:hover){.vw-ui button[aria-pressed="false"]:hover{background-color:rgba(170,170,170,.72)}}
+.comp{position:relative;aspect-ratio:16/9}
+.comp>*{position:absolute;width:54%;aspect-ratio:16/9;object-fit:cover;box-shadow:0 18px 44px rgba(0,0,0,.11)}
+.comp>:first-child{left:5%;top:0}
+.comp>:last-child{right:0;bottom:0;background:#fff}
+
+/* resume: headline left, file facts right */
+.head.split{padding-bottom:clamp(28px,3vw,48px)}
+.head.split h1{grid-column:1/8}
+.head.split .meta{grid-column:9/-1;align-self:end;margin-top:0}
+
+/* contact: the address is the page's one large line; clicking it copies it and a "Copied" note slides up in the bottom right corner */
+.mail{cursor:copy;font-size:min(5.6vw,var(--title));line-height:1.1;letter-spacing:-.02em;color:var(--acc);overflow-wrap:anywhere;
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.mail:hover{text-decoration-thickness:2px}
+.head.contact .to{margin-top:clamp(36px,5vw,80px)}
+.head.contact .to .lab{margin-bottom:14px}
+.toast{position:fixed;z-index:30;right:var(--g);bottom:20px;pointer-events:none;white-space:nowrap;
+  background:var(--deep);color:#fff;font-size:14.5px;line-height:1;padding:13px 18px;opacity:0;transform:translateY(14px);
+  transition:opacity .4s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.toast.on{opacity:1;transform:none}
+.head.contact>.meta{margin-top:clamp(36px,4vw,64px)}
+.head.contact>.meta.strip{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* ---------- home hero, edge to edge: the two-tone welcome statement across the full width as the page's headline
+   (the name stays in an h1 for screen readers only, since the statement opens with it), then the about card in
+   thirds: details, experience, skills, all in one small text size. ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hero{padding:var(--top) var(--g) clamp(44px,4.6vw,80px)}
+.hero .lede{margin-top:0;font-size:clamp(24px,2.6vw,50px);line-height:1.14;letter-spacing:-.02em}
+.hero .lede span{color:var(--mute)}
+/* the about card: one link to About through its "> about_" cue, which stretches over it, with an arrow top right.
+   Both are grey and turn blue on hover, like the cues on the pictures; the labels and their rules turn blue with
+   them, and the text stays black. The email stays its own link, above the card's. */
+.about-card{position:relative;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--g);
+  margin-top:clamp(36px,3.6vw,64px);padding-bottom:4px;font-size:14.5px;line-height:1.45}
+.about-card .lab{transition:color .25s ease,border-color .25s ease}
+.about-card .lab~.lab{margin-top:22px}
+.about-card .kv{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:4px 12px}
+.about-card .col:first-child .kv{grid-template-columns:5.6em minmax(0,1fr)}   /* shorter labels; keeps the email on one line */
+.about-card .kv dt{color:var(--mute)}
+.about-card .kv dd{overflow-wrap:anywhere}
+.about-card .kv .link{position:relative;z-index:2}
+.about-card .xp li{display:flex;justify-content:space-between;gap:16px;padding:2px 0}
+.about-card .xp li span+span{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.about-card::after{content:"\2197";position:absolute;top:-2px;right:0;pointer-events:none;
+  font:400 18px/1 var(--mono);color:var(--rule);transition:transform .25s ease,color .25s ease}
+.about-card .cue{grid-column:1/-1;justify-self:start;margin-top:18px;font:400 11px/1 var(--mono);color:var(--rule);transition:color .25s ease}
+.about-card .cue::before{content:"";position:absolute;inset:0;z-index:1}
+.about-card .cue::after{content:"_";animation:blink 1.1s steps(1) infinite}
+.about-card .cue:focus-visible{outline:none}
+.about-card:has(.cue:focus-visible){outline:2px solid var(--acc);outline-offset:6px}
+.about-card:hover::after,.about-card:has(.cue:focus-visible)::after{color:var(--acc);transform:translate(3px,-3px)}
+.about-card:hover .cue,.about-card .cue:focus-visible{color:var(--acc)}
+.about-card:hover .lab,.about-card:has(.cue:focus-visible) .lab{color:var(--acc);border-bottom-color:var(--acc)}
+/* the bottom 22px of the clipboard's box holds its "> resume_" cue (drawn by assets/ascii3d.js) */
+.resume-art{display:block;position:relative;width:clamp(200px,20vw,340px);aspect-ratio:240/322}
+.resume-art .ascii{position:absolute;inset:0 0 22px}
+.resume-art canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---------- placeholders and tiles ---------- */
+.ph{display:grid;place-items:center;text-align:center;padding:14px;background:var(--tile);color:#7A7A7A;font-size:var(--label)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);padding:0 var(--g)}
+.tiles>a{position:relative;display:block;min-width:0}
+.tiles .t{aspect-ratio:4/5;width:100%;object-fit:cover;display:grid;place-items:center;text-align:center;padding:14px;background:var(--tile)}
+.tiles img.t{padding:0;display:block}
+/* spinning ASCII models, drawn by assets/ascii3d.js */
+.tiles .t.ascii{position:relative;padding:0;overflow:hidden}
+.tiles .t.ascii canvas{position:absolute;inset:0;width:100%;height:100%}
+/* cues on every tile: the year top left, an arrow top right and a blinking "> view_" bottom left; blue on hover */
+.tiles>a[data-year]::before{content:attr(data-year);position:absolute;z-index:1;top:12px;left:12px;pointer-events:none;
+  font:400 11px/1 var(--mono);color:var(--rule)}
+.tiles>a::after,.resume-art::after{content:"\2197";position:absolute;z-index:1;top:10px;right:12px;pointer-events:none;
+  font:400 18px/1 var(--mono);color:var(--rule);transition:transform .25s ease,color .25s ease}
+.tiles .t.ascii::before,.tiles .t.ascii::after,.resume-art .ascii::before,.resume-art .ascii::after{position:absolute;z-index:1;bottom:12px;
+  pointer-events:none;font:400 11px/1 var(--mono);color:var(--rule);transition:color .25s ease}
+.tiles .t.ascii::before,.resume-art .ascii::before{content:"> view";left:12px}
+.tiles .t.ascii::after,.resume-art .ascii::after{content:"_";left:calc(12px + 6ch);animation:blink 1.1s steps(1) infinite}
+/* the clipboard has no tile edge, so its cues sit on the box edges, clear of the drawing */
+.resume-art::after{top:0;right:0}
+.resume-art .ascii::before{content:"> resume";left:0}
+.resume-art .ascii::after{left:8ch}
+.resume-art .ascii::before,.resume-art .ascii::after{bottom:-18px}
+.tiles>a:hover::after,.tiles>a:focus-visible::after,.resume-art:hover::after,.resume-art:focus-visible::after{color:var(--acc);transform:translate(3px,-3px)}
+.tiles a:hover .t.ascii::before,.tiles a:hover .t.ascii::after,.tiles a:focus-visible .t.ascii::before,.tiles a:focus-visible .t.ascii::after,
+.resume-art:hover .ascii::before,.resume-art:hover .ascii::after,.resume-art:focus-visible .ascii::before,.resume-art:focus-visible .ascii::after{color:var(--acc)}
+.tiles b{display:block;font-weight:600;font-size:clamp(15px,1.2vw,18px);line-height:1.25;letter-spacing:-.01em;color:var(--acc);margin-top:12px;text-wrap:balance}
+.tiles span{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
+.tiles a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.tiles.shots{padding-bottom:var(--sec)}
+
+/* home: full-width grey band holding the Projects heading and tiles; tiles turn white inside it */
+.band{background:var(--tile);padding-bottom:clamp(40px,5vw,80px)}
+.band .tiles .t{background:#fff}
+.sect-title{font-size:var(--title);letter-spacing:-.025em;line-height:1;padding:clamp(32px,3.6vw,56px) var(--g) clamp(24px,2.6vw,40px);scroll-margin-top:0}
+
+/* ---------- long-form parts: a black hairline, the section title in the left columns (it stays in view
+   while its section scrolls), the content in the rest ---------- */
+.part{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);margin:0 var(--g);padding:22px 0 var(--sec);border-top:1px solid #000}
+.part>h2{grid-column:1/4;position:sticky;top:56px;align-self:start;font-size:var(--row);line-height:1.15;letter-spacing:-.015em;padding-bottom:20px}
+.part>.prose{grid-column:4/-1;min-width:0}
+.prose>p{font-size:var(--read);line-height:1.55;max-width:64ch;margin-bottom:1em}
+.prose>:last-child{margin-bottom:0}
+.prose>h3{font-size:clamp(18px,1.45vw,22px);line-height:1.25;letter-spacing:-.01em;margin:clamp(30px,3.4vw,56px) 0 12px}
+.prose>h3:first-child{margin-top:0}
+/* subsections (PetVision first; add class="subs" to a .prose to use it): a grey hairline over each h3,
+   and assets/parts.js writes the subsection being read as a grey second line under the sticky part title */
+.prose.subs>h3{border-top:1px solid var(--line);padding-top:12px;margin-top:clamp(26px,2.6vw,44px)}
+.prose.subs>h3:first-child{margin-top:0;border-top:0;padding-top:0}
+.part>h2 .now{display:block;color:var(--mute)}
+.part>h2 .now:empty{display:none}
+.prose>ul{list-style:disc;padding-left:1.15em;max-width:64ch;margin-bottom:1em}
+.prose>ul>li{font-size:var(--read);line-height:1.5;padding:3px 0}
+.prose>pre{font:400 13.5px/1.6 var(--mono);background:var(--cream);padding:12px 14px;max-width:64ch;margin-bottom:1em;overflow-x:auto}
+.prose p.cap,.prose .cap{font-size:var(--label);line-height:1.45;color:var(--mute);margin-top:9px}
+.cols2 p,.cols4 p{font-size:var(--read);line-height:1.5}
+.cols4 p{font-size:15.5px}
+
+/* figures and video sit wider than the reading text */
+.fig,.video,.stats,.vids,.wide{max-width:1040px}
+.fig{margin:clamp(22px,2.6vw,40px) 0}
+.fig img,.fig video{width:100%;border:1px solid var(--hair);background:#fff}
+.fig figcaption,.vids figcaption{font-size:var(--label);line-height:1.45;color:var(--mute);margin-top:9px}
+.fig.poster{margin:6px 0 26px}
+.fig.half{max-width:620px}
+.video{position:relative;aspect-ratio:16/9;background:var(--deep)}
+.video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin:clamp(22px,2.6vw,40px) 0}
+.stats>div{background:var(--cream);padding:clamp(20px,2.2vw,34px) clamp(14px,1.4vw,22px) clamp(18px,1.8vw,26px)}
+.stats b{display:block;font-weight:400;font-size:clamp(30px,3.6vw,54px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stats span{display:block;font-size:var(--label);line-height:1.45;color:var(--mute);margin-top:12px}
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin:clamp(22px,2.6vw,40px) 0 0}
+.vids video{width:100%;aspect-ratio:16/9;background:#000}
+
+/* photo grids (PetVision recognition test) */
+.reid-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--gap)}
+.reid-grid.refs{grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 clamp(26px,3vw,44px)}
+.reid-grid figure{min-width:0}
+.reid-grid img{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--tile)}
+.reid-grid figcaption{font-size:var(--label);line-height:1.4;margin-top:6px}
+.reid-grid figcaption span{display:block;color:var(--mute)}
+/* similarity bars under a test photo: cat A in cobalt, cat B in orange (same colours as the chart) */
+.reid-grid figcaption .sim{display:grid;grid-template-columns:1em 1fr 2.2em;align-items:center;gap:6px;margin-top:4px}
+.sim em{font-style:normal;font-variant-numeric:tabular-nums}
+.sim em:last-child{text-align:right;color:var(--ink)}
+.sim b{display:block;height:4px;background:var(--hair)}
+.sim i{display:block;height:100%}
+.sim.a i,.sim-chart .dot.a,.sim-chart .key .a::before{background:var(--acc);fill:var(--acc)}
+.sim.b i,.sim-chart .dot.b,.sim-chart .key .b::before{background:#F47230;fill:#F47230}
+/* similarity scatter (inline SVG) */
+.fig.sim-chart{max-width:560px}
+.sim-chart .key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:var(--label);color:var(--mute);margin-bottom:10px}
+.sim-chart .key span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.sim-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.sim-chart text{font-size:12.5px;fill:var(--mute)}
+.sim-chart .axt{fill:var(--ink)}
+.sim-chart .grid{stroke:var(--hair)}
+.sim-chart .axis,.sim-chart .diag{stroke:var(--rule)}
+.sim-chart .dot{stroke:#fff;stroke-width:2;transition:r .15s ease}
+.sim-chart .dot:hover{r:7}
+/* flow diagram: steps in a row joined by arrows; the checks drop a line to a cream "held" box under them */
+.flow-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:28px;row-gap:28px}
+.flow-grid>div{position:relative;padding:12px 12px 14px;font-size:var(--label);line-height:1.45;color:var(--mute)}
+.flow-grid b{display:block;font-weight:400;font-size:15px;line-height:1.3;color:var(--ink);margin-bottom:4px}
+.flow-grid .step{border:1px solid var(--line)}
+.flow-grid .step+.step::before{content:"\2192";position:absolute;top:50%;left:-29px;width:28px;transform:translateY(-50%);text-align:center;font-size:16px;color:var(--rule)}
+.flow-grid .gate::after{content:"";position:absolute;top:calc(100% + 1px);left:50%;width:1px;height:27px;background:var(--rule)}
+.flow-grid .held{grid-row:2;grid-column:2/5;background:var(--cream)}
+/* phone screenshots in a row */
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);max-width:1040px;margin:clamp(22px,2.6vw,40px) 0}
+.phones img{width:100%;border:1px solid var(--hair)}
+.phones figcaption{font-size:var(--label);line-height:1.45;color:var(--mute);margin-top:7px}
+.prose>.lab{margin-top:clamp(26px,3vw,44px)}
+.prose>.lab:first-child{margin-top:0}
+
+/* tables */
+.ix{width:100%;max-width:760px;border-collapse:collapse;margin:clamp(22px,2.6vw,40px) 0;font-size:14.5px;font-variant-numeric:tabular-nums}
+.ix th{font-weight:400;font-size:var(--label);color:var(--mute);text-align:left;border-bottom:1px solid var(--rule);padding:0 12px 8px 0}
+.ix td{padding:9px 12px 9px 0;vertical-align:top;border-bottom:1px solid var(--hair)}
+.ix :is(th,td):last-child{padding-right:0;text-align:right}
+.ix tr:last-child td{border-bottom-color:#000}
+
+/* ---------- rows: expandable (details) ---------- */
+.rows{border-bottom:1px solid #000}
+.row{display:block;border-top:1px solid #000}
+.row>summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;cursor:pointer;list-style:none;
+  font-size:var(--row);letter-spacing:-.015em;line-height:1.2}
+.row>summary::-webkit-details-marker{display:none}
+.row>summary small{display:flex;gap:16px;align-items:center;font-size:var(--label);letter-spacing:0;color:var(--mute);text-align:right}
+.row>summary small::after{content:"+";font-size:20px;line-height:1;color:#000;width:12px;text-align:center}
+.row[open]>summary small::after{content:"\2212"}
+.row>summary:hover{color:var(--acc)}
+.row>.reid-grid{padding:6px 0 24px}
+
+
+/* about: one entry per role. Place, role and dates left; what I did right. */
+.job{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);column-gap:var(--g);padding:16px 0 30px;border-top:1px solid var(--line)}
+.job:first-child{border-top:0;padding-top:0}
+.job:last-child{padding-bottom:0}
+.job h3{font-size:var(--row);line-height:1.15;letter-spacing:-.015em}
+.job .role{font-size:15.5px;margin-top:8px;max-width:30em}
+.job .when{font-size:14px;color:var(--mute);margin-top:2px;font-variant-numeric:tabular-nums}
+.pts{list-style:disc;padding-left:18px;max-width:62ch}
+.pts li{font-size:15.5px;line-height:1.5;padding:3px 0}
+.pts li::marker{color:var(--rule)}
+
+/* ---------- action rows ---------- */
+.btn{display:inline-block;background:var(--acc);color:#fff;padding:9px 16px;font-size:14.5px;line-height:1.3;transition:background-color .2s ease}
+.btn:hover{background:#075237}
+/* big question and one button: a blue block of its own near the end of the home page, with white around it */
+.cta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;margin:var(--sec) var(--g);
+  padding:clamp(36px,4.6vw,76px) clamp(20px,3vw,48px);background:var(--acc);color:#fff;font-size:var(--title);line-height:1;letter-spacing:-.025em}
+.cta .btn{font-size:16px;letter-spacing:0;padding:14px 26px;background:#fff;color:var(--acc)}
+.cta .btn:hover{background:var(--cream)}
+/* project pages end with a row that opens the next project */
+.next-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:baseline;
+  margin:0 var(--g);padding:22px 0 var(--sec);border-top:1px solid #000}
+.next-row small{grid-column:1/4;font-size:var(--row);line-height:1.15;letter-spacing:-.015em}
+.next-row b{grid-column:4/12;font-weight:400;font-size:var(--title);line-height:1.05;letter-spacing:-.025em;color:var(--acc);text-wrap:balance}
+.next-row i{grid-column:12;justify-self:end;font-style:normal;font-size:var(--title);line-height:1.05;color:var(--acc);transition:transform .25s ease}
+.next-row:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}
+.next-row:hover i{transform:translateX(6px)}
+
+/* ---------- resume: the PDF's page as a plain sheet with a hairline border, centred, at most 720px wide.
+   assets/resume.js draws it (canvas + pdf.js's invisible text layer + the PDF's links). ---------- */
+.sheet{padding:0 var(--g) var(--sec)}
+.paper{width:min(100%,720px);margin:0 auto;position:relative;aspect-ratio:612/792;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.paper>.link{position:absolute;inset:0;display:grid;place-items:center}
+.paper canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.paper .pdflink{position:absolute;z-index:2}
+.paper.native object{display:block;width:100%;height:100%}
+/* pdf.js 4.10 text layer (from its pdf_viewer.css): transparent text over the canvas, there to be selected */
+.textLayer{position:absolute;text-align:initial;inset:0;overflow:clip;opacity:1;line-height:1;text-size-adjust:none;
+  forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:0}
+.textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
+.textLayer>:not(.markedContent),.textLayer .markedContent span:not(.markedContent){z-index:1}
+.textLayer span.markedContent{top:0;height:0}
+.textLayer ::selection{background:rgba(31,79,216,.25);color:transparent}
+.textLayer br::selection{background:transparent}
+.textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:0;cursor:default;user-select:none}
+.textLayer.selecting .endOfContent{top:0}
+
+/* ---------- art page: pictures in justified rows. assets/gallery.js sizes every row to fill the width exactly,
+   with row heights close to a target; without it the flex fallback keeps rows roughly even. Title and medium
+   fade in over a picture on hover. Clicking a picture zooms it into the viewer below and back. ---------- */
+.gallery{display:flex;flex-wrap:wrap;gap:var(--gap);padding:var(--g) var(--g) var(--sec)}
+.gallery figure{position:relative;min-width:0;flex-grow:var(--ar);flex-basis:calc(var(--ar) * 420px)}
+.gallery.js figure{flex:none}
+.gallery a{display:block;height:100%;cursor:zoom-in}
+.gallery img,.gallery video{display:block;width:100%;height:auto;background:var(--tile)}
+.gallery.js img,.gallery.js video{height:100%;object-fit:cover}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:32px 12px 10px;pointer-events:none;
+  font-size:var(--label);line-height:1.4;color:rgba(255,255,255,.82);background:linear-gradient(transparent,rgba(0,0,0,.55));
+  opacity:0;transition:opacity .2s ease}
+.gallery figcaption b{display:block;font-weight:400;font-size:14.5px;color:#fff}
+.gallery figure:hover figcaption,.gallery a:focus-visible+figcaption{opacity:1}
+/* full-size viewer: the picture over a near-white backdrop, a filmstrip of progress stages when the piece has
+   them, then title and controls along the bottom */
+.viewer{position:fixed;inset:0;z-index:40;display:grid;grid-template-rows:minmax(0,1fr) auto auto;padding:28px var(--g) 16px;cursor:zoom-out}
+.viewer[hidden]{display:none}
+.viewer .bg{position:absolute;inset:0;background:rgba(255,255,255,.97)}
+.viewer .stage{position:relative;min-height:0;display:grid;place-items:center}
+.viewer .frame{position:relative;transform-origin:0 0;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.viewer .frame>img,.viewer .frame>video{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;display:block}
+.viewer .frame>[hidden]{display:none}
+/* stage arrows on the picture's edges: the same frosted tabs as the top bar, darker on hover */
+.viewer .side{position:absolute;z-index:1;top:50%;display:none;margin-top:-23px;padding:11px 15px;font-size:16px;line-height:1;cursor:pointer;
+  background:rgba(226,226,226,.55);-webkit-backdrop-filter:blur(8px) saturate(1.5);backdrop-filter:blur(8px) saturate(1.5);
+  transition:background-color .2s ease,transform .2s ease,opacity .2s ease}
+.viewer .frame.staged .side{display:block}
+.viewer .side.prev{left:12px}
+.viewer .side.next{right:12px}
+.viewer .frame.staged .side:disabled{display:none}   /* no arrow where there is no stage to go to */
+@media(hover:hover){
+  .viewer .side:not(:disabled):hover{background-color:rgba(170,170,170,.72)}
+  .viewer .side.prev:not(:disabled):hover{transform:translateX(-4px)}
+  .viewer .side.next:not(:disabled):hover{transform:translateX(4px)}
+}
+.viewer .strip{position:relative;display:flex;justify-content:center;gap:10px;padding-top:14px;cursor:default}
+.viewer .strip[hidden]{display:none}
+.viewer .strip button{display:flex;flex-direction:column;align-items:center;gap:6px;font:400 11px/1 var(--mono);color:var(--mute)}
+.viewer .strip img{height:56px;width:auto;max-width:none;outline:1px solid var(--line);opacity:.7;transition:opacity .2s ease}
+.viewer .strip button:hover img{opacity:1}
+.viewer .strip button[aria-pressed="true"]{color:#000}
+.viewer .strip button[aria-pressed="true"] img{opacity:1;outline:2px solid var(--acc)}
+.viewer .info{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding-top:14px;cursor:default}
+.viewer .info b{font-weight:400;font-size:var(--row);letter-spacing:-.015em}
+.viewer .info span{margin-left:12px;color:var(--mute);font-size:var(--label)}
+.viewer .ctl{display:flex;align-items:baseline;gap:18px;font:400 13px/1 var(--mono);color:var(--mute);white-space:nowrap}
+.viewer .ctl button{padding:4px 0;transition:color .2s ease}
+.viewer .ctl button:hover{color:var(--acc)}
+
+@media(prefers-reduced-motion:reduce){
+  .tiles .t.ascii::after,.resume-art .ascii::after,.about-card .cue::after{animation:none}
+}
+
+/* ---------- narrow desktop and tablets ---------- */
+@media(max-width:1000px){
+  .head.proj h1{grid-column:1/-1}
+  .head.proj .model,.head.proj .comp{grid-column:1/-1}
+  .head.proj .meta{grid-column:1/-1;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr));padding-left:0;margin-top:clamp(26px,4vw,40px)}
+  .head.proj .meta>.what{grid-column:1/-1}
+  .head.proj>figure{grid-column:1/-1}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
+  .part>h2{grid-column:1/-1;position:static}
+  .part>h2 .now{display:none}
+  .part>.prose{grid-column:1/-1}
+  .about-card{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}
+  .about-card .col:nth-child(3){grid-column:1/-1}
+  .next-row small{grid-column:1/-1;margin-bottom:10px}
+  .next-row b{grid-column:1/12}
+  .cols4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reid-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
+/* ---------- phone ---------- */
+@media(max-width:760px){
+  .bar{padding:0 8px}
+  .bar ul{gap:2px;flex-wrap:nowrap}
+  .bar a{padding:11px 6px 6px;font-size:12px}
+  .bar a i{display:none}
+  .bar .next .nw{display:none}
+  .bar .arr{margin-left:4px}
+  .bar li:has(.next){margin-right:4px}
+  .head.proj .meta>div:last-child:nth-child(even){grid-column:1/-1}
+  .about-card{grid-template-columns:minmax(0,1fr)}
+  .about-card .cue{margin-top:0}
+  .viewer .info{flex-direction:column;gap:10px}
+  .viewer .info span{display:block;margin:2px 0 0}
+  .head.split h1,.head.split .meta{grid-column:1/-1}
+  .head.split .meta{margin-top:36px}
+  .meta.strip,.head.proj .meta{grid-template-columns:1fr 1fr}
+  .head.contact>.meta.strip{grid-template-columns:1fr}
+  .cols2{grid-template-columns:1fr}
+  .job{grid-template-columns:1fr;row-gap:12px}
+  .stats,.vids{grid-template-columns:1fr}
+  .reid-grid,.reid-grid.refs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .flow-grid{grid-template-columns:1fr;row-gap:26px}
+  .flow-grid .step+.step::before{content:"\2193";top:-26px;left:0;width:100%;height:26px;line-height:26px;transform:none}
+  .flow-grid .gate::after{display:none}
+  .flow-grid .held{grid-row:auto;grid-column:1}
+  .phones{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row>summary small{font-size:0;gap:0}
+  .ix{font-size:13.5px}
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raymond Huang</title>
+<meta name="description" content="Discovery Project: a handheld IMU tilt controller with a complementary filter. ECE 1100.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=JetBrains+Mono:wght@400;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/site.js"></script>
+<script src="../assets/parts.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <nav aria-label="Main"><ul>
+    <li><a class="next" href="petvision.html" aria-label="Next project: PetVision: AI-Powered Multi-Pet Feeder"><i aria-hidden="true">4/4</i>Next<span class="nw"> project</span><span class="arr" aria-hidden="true">&rarr;</span></a></li>
+    <li><a href="../index.html"><i aria-hidden="true">01</i>Home</a></li>
+    <li><a href="../index.html#projects"><i aria-hidden="true">02</i>Projects</a></li>
+    <li><a href="../about.html"><i aria-hidden="true">03</i>About</a></li>
+    <li><a href="../resume.html"><i aria-hidden="true">04</i>Resume</a></li>
+    <li><a href="../contact.html"><i aria-hidden="true">05</i>Contact</a></li>
+  </ul></nav>
+</header>
+<main id="main">
+<section class="head proj">
+  <h1>Discovery Project<span>IMU tilt controller, ECE 1100</span></h1>
+  <div class="comp">
+    <img src="../assets/img/discovery/exploded.jpg" alt="Labeled exploded view of the controller: top case, Arduino Nano R4, GY-521 (MPU-6050) and bottom case">
+    <img src="../assets/img/discovery/game.png" alt="The game: a 3D ball maze with filter buttons and live pitch and roll graphs">
+  </div>
+  <div class="meta">
+    <div class="what"><div class="lab">What it is</div><p>A handheld controller that estimates pitch and roll from an IMU with a complementary filter and uses them to tilt a 3D ball maze.</p></div>
+    <div><div class="lab">Area</div><p>Signal processing, embedded</p></div>
+    <div><div class="lab">Stack</div><p>Arduino C++, Python, Ursina, pySerial, Blender</p></div>
+    <div><div class="lab">Hardware</div><p>Arduino Nano R4, MPU-6050 (GY-521)</p></div>
+    <div><div class="lab">Shown at</div><p>Discovery Project Showcase</p></div>
+    <div><div class="lab">Timeline</div><p>Fall 2026</p></div>
+  </div>
+</section>
+
+<section class="part"><h2>Demo</h2><div class="prose">
+  <div class="video"><video controls playsinline preload="none" poster="../assets/img/discovery/demo-poster.jpg" src="../assets/img/discovery/demo.mp4" aria-label="Demo of the controller tilting the maze with each filter"></video></div>
+</div></section>
+
+<section class="part"><h2>How it works</h2><div class="prose subs">
+  <h3>Sensor</h3>
+  <p>The controller uses an MPU-6050, a 6-axis IMU with a 3-axis accelerometer and a 3-axis gyroscope, on a GY-521 breakout board. I soldered its header pins and wired it to the Arduino Nano R4 with jumper wires.</p>
+  <figure class="fig"><img src="../assets/img/discovery/wiring.jpg" alt="The two halves of the open red case. The lower half holds the GY-521 and the Arduino Nano R4, connected by four jumper wires." loading="lazy"><figcaption>GY-521 wired to the Nano R4</figcaption></figure>
+  <table class="ix">
+    <tr><th>GY-521</th><th>Nano R4</th></tr>
+    <tr><td>VCC</td><td>5V</td></tr>
+    <tr><td>GND</td><td>GND</td></tr>
+    <tr><td>SDA</td><td>A4</td></tr>
+    <tr><td>SCL</td><td>A5</td></tr>
+  </table>
+  <p>The Nano reads it over I2C at 400 kHz, at address 0x68. Each axis is a 16-bit signed value, scaled by the selected range:</p>
+  <table class="ix">
+    <tr><th></th><th>Range</th><th>Scale</th><th>Resolution</th></tr>
+    <tr><td>Accelerometer</td><td>&plusmn;4 g</td><td>8192 LSB/g</td><td>0.00012 g</td></tr>
+    <tr><td>Gyroscope</td><td>&plusmn;500&deg;/s</td><td>65.5 LSB/(&deg;/s)</td><td>0.015&deg;/s</td></tr>
+  </table>
+  <p>These ranges trade some resolution for headroom during quick hand motion.</p>
+  <p>All three accelerometer axes are used to find pitch and roll. The x-axis gyro gives roll rate and the y-axis gyro gives pitch rate. The z-axis gyro isn't used, because gravity gives no yaw reference to correct its drift.</p>
+
+  <h3>Firmware</h3>
+  <p>The firmware is an Arduino C++ sketch that reads the sensor at 100 Hz and streams the data over USB serial. The filters run on the computer, so they can be tuned without reflashing the board.</p>
+  <p>At startup, it wakes the sensor and sets the 100 Hz output rate and the measurement ranges. For each sample, it reads all the axes in one 14-byte I2C burst, converts them to g and &deg;/s, and sends one line at 115200 baud:</p>
+  <pre>t_ms,ax,ay,az,gx,gy,gz</pre>
+  <p>The timestamp comes from the Nano, so the filter's time step doesn't depend on USB delays.</p>
+  <p><b>Accelerometer offset.</b> In testing, the z-axis read about +1.5 g face up and &minus;0.5 g face down instead of &plusmn;1 g, an offset of about 0.49 g. Uncorrected, a 30&deg; roll would be calculated as about 20&deg;. The firmware subtracts the offset, and the measured magnitude at rest is now 1.02&ndash;1.03 g.</p>
+
+  <h3>Filter</h3>
+  <p>Pitch and roll are estimated with a complementary filter: a low-pass filter on the accelerometer angle plus a high-pass filter on the gyro angle.</p>
+  <p>The accelerometer angles are computed from the gravity vector:</p>
+  <pre>pitch = atan2(ax, sqrt(ay&sup2; + az&sup2;))
+roll  = atan2(ay, az)</pre>
+  <p>These angles don't drift, but linear acceleration from hand motion adds high-frequency error.</p>
+  <p>The gyro angles are computed by integrating the rotation rates:</p>
+  <pre>pitch[n] = pitch[n-1] - gy[n] Ts
+roll[n]  = roll[n-1] + gx[n] Ts</pre>
+  <p>These angles are smooth, but any constant bias accumulates as low-frequency error.</p>
+  <figure class="fig"><img src="../assets/img/discovery/filter-diagram.svg" alt="Block diagram: the accelerometer angle goes through a low-pass filter and the integrated gyro angle goes through a high-pass filter, and the two outputs are added to give pitch and roll." loading="lazy"><figcaption>Complementary filter</figcaption></figure>
+  <p>With &alpha; = 0.98, the two filters and their frequency responses are:</p>
+  <pre>LPF:  y[n] = &alpha; y[n-1] + (1 - &alpha;) x[n]
+      H_LP = (1 - &alpha;) / (1 - &alpha; e^(-j<span style="font-family:Arial,sans-serif">&omega;&#770;</span>))
+
+HPF:  y[n] = &alpha; (y[n-1] + x[n] - x[n-1])
+      H_HP = &alpha; (1 - e^(-j<span style="font-family:Arial,sans-serif">&omega;&#770;</span>)) / (1 - &alpha; e^(-j<span style="font-family:Arial,sans-serif">&omega;&#770;</span>))</pre>
+  <p>The LPF averages out hand motion but passes a steady tilt. The HPF passes quick rotations but blocks constant offsets, so gyro drift can't build up. Both have a cutoff near 0.32 Hz, and H_LP + H_HP = 1, so rotation measured by both sensors passes unchanged.</p>
+  <figure class="fig"><img src="../assets/img/discovery/filter-response.svg" alt="Magnitude response: the low-pass filter falls from 1 and the high-pass filter rises to 1, crossing near 0.32 Hz, and their sum is 1 at every frequency." loading="lazy"><figcaption>Magnitude response of both filters and their sum</figcaption></figure>
+  <p>For a sudden 10&deg; tilt, the HPF initially supplies 9.8&deg; and the LPF 0.2&deg;. After 0.5 s, they supply about 3.6&deg; and 6.4&deg;, and the sum is 10&deg; throughout. The filter responds immediately, with none of the lag of low-pass filtering the accelerometer alone.</p>
+  <p>Since x[n] &minus; x[n&minus;1] for the gyro is its rate times the sample period, the two filters combine into one update, run at 100 Hz (Ts = 10 ms):</p>
+  <pre>&theta;[n] = &alpha; (&theta;[n-1] + &omega;[n] Ts) + (1 - &alpha;) &theta;_acc[n]</pre>
+  <p>For example, if the last angle is 10&deg;, the gyro reads 50&deg;/s and the accelerometer reads 14&deg;, the gyro predicts 10.5&deg; and the new estimate is 0.98(10.5&deg;) + 0.02(14&deg;) = 10.57&deg;.</p>
+  <p>A 0.35&deg;/s gyro bias, which would drift 42&deg; in 2 minutes on its own, now causes a constant error of only about 0.17&deg;.</p>
+  <p>The choice of &alpha; is a trade-off. A larger &alpha; lowers the cutoff and rejects more hand motion, but the accelerometer corrects gyro bias more slowly. At &alpha; = 0.99, the cutoff drops to about 0.16 Hz and the error from the same bias doubles to 0.35&deg;. At &alpha; = 0.95, the error falls to 0.07&deg;, but the accelerometer's weight on each sample rises from 2% to 5%.</p>
+  <p>The game can switch between accelerometer-only, gyro-only and fused angles while running, and it plots all three live. Accelerometer-only responds to hand shake, gyro-only is smooth but drifts, and fused avoids both problems.</p>
+  <p>In a test of about 2 minutes, the gyro-only angle drifted 40&ndash;50&deg;, while the fused angle stayed within 2&ndash;3&deg; of the accelerometer angle on average.</p>
+  <figure class="fig"><img src="../assets/img/discovery/filter-graphs.png" alt="Game screenshot with the maze and live pitch and roll graphs. In roll, the accelerometer line swings widely while the fused line stays smooth. In pitch, the gyro line is offset from the other two." loading="lazy"><figcaption>Accelerometer (red), gyro (blue) and fused (green) angles while shaking the controller</figcaption></figure>
+
+  <h3>3D-printed case</h3>
+  <p>I modeled a handheld case in Blender and 3D printed it in two snap-fit halves, 150 &times; 40 &times; 32 mm when closed. It has finger grooves on the underside, mounts for the Nano R4 and the GY-521, and an opening for the USB-C cable.</p>
+  <figure class="fig"><img src="../assets/img/discovery/case-model.jpg" alt="3D model of the case: closed, the open top half, and the open bottom half with snap clips and a sensor pocket." loading="lazy"><figcaption>Case model: closed, top half and bottom half</figcaption></figure>
+  <figure class="fig"><img src="../assets/img/discovery/assembled.jpg" alt="The assembled red 3D-printed controller, closed." loading="lazy"><figcaption>Assembled controller</figcaption></figure>
+
+  <h3>Game</h3>
+  <p>The game is a 3D ball maze written in Python with Ursina, and pySerial reads the data from the controller. Pitch and roll tilt the board 1:1. The ball accelerates in proportion to the sine of the tilt angle, with friction and wall collisions, and reaching the green square completes the level. Buttons for the three filters and live pitch and roll graphs sit beside the maze.</p>
+</div></section>
+</main>
+</body>
+</html>

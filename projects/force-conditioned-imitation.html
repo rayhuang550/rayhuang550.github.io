@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raymond Huang</title>
+<meta name="description" content="Force-conditioned imitation learning from vision-only human demonstrations via robot replay. Second author, submitted to ICRA 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=JetBrains+Mono:wght@400;800&display=swap" rel="stylesheet">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="../assets/site.js"></script>
+<script src="../assets/parts.js" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.min.js"}}</script>
+<script type="module" src="../assets/viewer3d.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <nav aria-label="Main"><ul>
+    <li><a class="next" href="uav-ugv-coordination.html" aria-label="Next project: UAV-UGV coordination using vision-based control"><i aria-hidden="true">2/4</i>Next<span class="nw"> project</span><span class="arr" aria-hidden="true">&rarr;</span></a></li>
+    <li><a href="../index.html"><i aria-hidden="true">01</i>Home</a></li>
+    <li><a href="../index.html#projects"><i aria-hidden="true">02</i>Projects</a></li>
+    <li><a href="../about.html"><i aria-hidden="true">03</i>About</a></li>
+    <li><a href="../resume.html"><i aria-hidden="true">04</i>Resume</a></li>
+    <li><a href="../contact.html"><i aria-hidden="true">05</i>Contact</a></li>
+  </ul></nav>
+</header>
+<main id="main">
+<section class="head proj">
+  <h1>Force-conditioned imitation learning<span>from vision-only human demonstrations via robot replay</span></h1>
+  <figure>
+    <div class="model m3d" data-splat="../assets/models/fcil-lab.spz" data-view='{"eye":[8.881,1.483,-4.561],"target":[0.804,-4.016,3.023]}' data-label="Gaussian splat of the lab setup: a Kinova Jaco2 arm, two RealSense cameras on tripods and the table with the pasta box and bowl. Drag to look around."><img src="../assets/img/fcil/splat-poster.jpg" alt="Gaussian splat of the lab setup: a Kinova Jaco2 arm, two RealSense cameras on tripods and the table with the pasta box and bowl"></div>
+    <figcaption>Gaussian splat of the robot workspace in the Stevens Robotics and Automation Lab</figcaption>
+  </figure>
+  <div class="meta">
+    <div class="what"><div class="lab">What it is</div><p>A robot learning method that predicts both motion and contact force from human demonstration videos.</p></div>
+    <div><div class="lab">Area</div><p>Robot learning, manipulation</p></div>
+    <div><div class="lab">Stack</div><p>PyTorch, NoPoSplat, FoundationPose, Kinova Jaco2, Intel RealSense</p></div>
+    <div><div class="lab">Paper</div><p>Submitted to ICRA 2027, under review</p></div>
+    <div><div class="lab">Authors</div><p>Sakib Chowdhury, Raymond Huang, Vanessa Chen, Yi Guo</p></div>
+    <div><div class="lab">Lab</div><p>Stevens Robotics and Automation Lab, May to August 2026</p></div>
+    <div><div class="lab">Links</div><p><a class="link" href="https://sakibchowdhury131.github.io/projects/force-conditioned-imitation-learning/">Project page</a>, <a class="link" href="https://github.com/sakibchowdhury131/force-aware-imitation-learning">Code</a></p></div>
+  </div>
+</section>
+
+<section class="part"><h2>Demo</h2><div class="prose">
+  <div class="video"><video controls preload="none" poster="../assets/img/fcil/force-conditioned-visuomotor-policy-poster.jpg" src="../assets/img/fcil/force-conditioned-visuomotor-policy.mp4" aria-label="Narrated walkthrough of the force-conditioned policy"></video></div>
+  <p class="cap">Narrated walkthrough of the full pipeline. Video from the project page.</p>
+</div></section>
+
+<section class="part"><h2>How it works</h2><div class="prose subs">
+  <p>Imitation learning policies usually predict only pose. This method also recovers the contact force from vision-only human demonstrations, with no force/torque sensor and nothing on the demonstrator, by replaying each demonstration on the robot and reading its joint torques. A policy then predicts both pose and force, and the predicted force is used as a time-varying setpoint for admittance control. The task is scooping pasta from a box and transferring it to a bowl.</p>
+  <figure class="fig"><img src="../assets/img/fcil/system-diagram.png" alt="System overview: on the left, a human demonstration tracked with FoundationPose; on the right, the robot replays the trajectory, senses the external wrench, and NoPoSplat renders novel views, all feeding the policy." loading="lazy"><figcaption>System overview. Figure from the paper.</figcaption></figure>
+
+  <h3>Setup</h3>
+  <p>The robot is a Kinova Jaco2 6-DOF arm with a torque sensor in each joint. A 3D-printed mount holds a 3D-printed spoon rigidly on the end effector. Two Intel RealSense RGB-D cameras point at the workspace, with less than 90° between their optical axes.</p>
+  <figure class="fig half"><img src="../assets/img/fcil/setup.jpg" alt="Experimental setup: two RealSense cameras on tripods, the Kinova Jaco2 arm holding a spoon, a pasta box and a bowl on a corkboard." loading="lazy"><figcaption>Experimental setup. Figure from the paper.</figcaption></figure>
+
+  <h3>Human demonstration</h3>
+  <p>A person does the task with an ordinary spoon in front of one of the cameras, without the robot present. FoundationPose tracks the spoon's 6D pose in every frame. A ChArUco board on the table defines a task frame, and the camera's pose relative to it is solved once with PnP, which puts the spoon trajectory in a frame the robot is also calibrated to.</p>
+
+  <h3>Robot replay and force recovery</h3>
+  <p>Using its own calibration to the ChArUco board, the robot converts the spoon trajectory to end-effector poses in its base frame and then to joint angles with IK. It replays them under position control, so it follows the demonstrated path regardless of contact, while both cameras record and every joint torque is logged.</p>
+  <p>The measured torque includes the robot's own gravity, Coriolis and inertial terms as well as the contact. These are estimated from the same trajectories. Gravity is fit with ridge regression on static torque readings taken at many stops along each trajectory, with a small network for the residual, and the inertial and Coriolis terms are fit on continuous runs. Subtracting them and mapping the remainder through the Jacobian pseudoinverse gives the end-effector wrench at every timestep. That wrench and the replayed pose are the training labels.</p>
+  <p>The training images also come from the replays, so the robot appears in both training and deployment images, and neither the human hand nor the robot arm has to be masked out.</p>
+
+  <h3>Novel view synthesis</h3>
+  <p>At deployment the policy sees a single camera. To make it robust to where that camera is placed, NoPoSplat reconstructs each replay timestep from the two camera images, and new views are rendered at poses interpolated between the two cameras, then cropped to the largest hole-free rectangle. The labels are in the robot's frame, so every rendered view of a timestep shares that timestep's labels. Rendering is done once, offline.</p>
+  <figure class="fig"><video src="../assets/img/fcil/novel-views.mp4" poster="../assets/img/fcil/novel-views-poster.jpg" autoplay muted loop playsinline aria-label="Novel views of a replay episode rendered by NoPoSplat"></video><figcaption>Novel views rendered from one replay episode</figcaption></figure>
+
+  <h3>Policy</h3>
+  <p>The policy follows the visuomotor diffusion policy of Chi et al., with the wrench added to both the observation and the action. Each 128×128 image goes through an ImageNet-pretrained ResNet-18, and its features are concatenated with the end-effector pose and the sensed wrench. Two observation steps condition a 1D U-Net through FiLM, and the U-Net denoises a 16-step chunk of reference poses and reference wrenches. During training, each image is drawn at random from the two real views and the rendered ones.</p>
+
+  <h3>Deployment</h3>
+  <p>At run time, the live wrench is estimated from the joint torques with the same subtraction, done online. The predicted reference pose and wrench and the live wrench go into an admittance controller, and the corrected pose is converted with IK and sent to the robot's position controller.</p>
+</div></section>
+
+<section class="part"><h2>My part</h2><div class="prose">
+  <p>I built the novel-view synthesis step. I compared MASt3R with Gaussian Splatting, Splatt3R, and Splatt3R with gsplat before choosing NoPoSplat, which gave the cleanest renders, and cropping its output to the largest hole-free area removed the remaining edge artifacts.</p>
+  <p>I also calibrated and hardware-synchronized the event and RGB-D cameras, automated the data collection pipeline (from about 8 hours of processing per task to about 30 minutes), trained a U-Net on about 500 hand-labeled images to mask out the robot arm, and built a Gaussian Splatting simulation for testing policies before running them on the robot.</p>
+</div></section>
+
+<section class="part"><h2>Results</h2><div class="prose">
+  <p>Each condition was run for 40 trials. A trial succeeds if the robot scoops pasta and transfers it to the bowl without spilling. Every policy was trained on 30 demonstrations of about 10 seconds each, 5 minutes in total.</p>
+  <table class="ix">
+    <thead><tr><th>Data</th><th>Force</th><th>Policy</th><th>Success</th></tr></thead>
+    <tbody>
+      <tr><td>Joystick teleoperation</td><td>Yes</td><td>Diffusion</td><td>0%</td></tr>
+      <tr><td>Tool-as-Interface baseline</td><td>No</td><td>Diffusion</td><td>80%</td></tr>
+      <tr><td>Human demo and replay</td><td>No</td><td>Diffusion</td><td>82.5%</td></tr>
+      <tr><td>Human demo and replay</td><td>Yes</td><td>ACT</td><td>92.5%</td></tr>
+      <tr><td>Human demo and replay</td><td>Yes</td><td>Flow matching</td><td>92.5%</td></tr>
+      <tr><td>Human demo and replay (ours)</td><td>Yes</td><td>Diffusion</td><td>97.5%</td></tr>
+    </tbody>
+  </table>
+  <p>Joystick teleoperation records pose and force live with no replay, and none of its trials succeeded. On the same replay data, removing force dropped success from 97.5% to 82.5%. The Tool-as-Interface baseline, trained on the human demonstration images with the hand and arm masked out, reached 80%. ACT and flow matching trained on the same recovered labels each reached 92.5%.</p>
+  <p>Without force, the policy pressed more lightly than the demonstrations, with a mean contact force of 3.68 N against 4.19 N. With force, the mean was 4.06 N and the average peak was also closer to the demonstrations. Neither policy came near the demonstrations' 14.91 N maximum.</p>
+  <table class="ix">
+    <thead><tr><th>Contact force</th><th>Demos</th><th>Without force</th><th>With force</th></tr></thead>
+    <tbody>
+      <tr><td>Mean</td><td>4.19 N</td><td>3.68 N</td><td>4.06 N</td></tr>
+      <tr><td>Average peak</td><td>9.32 N</td><td>6.57 N</td><td>7.19 N</td></tr>
+      <tr><td>Highest peak</td><td>14.91 N</td><td>8.11 N</td><td>7.69 N</td></tr>
+    </tbody>
+  </table>
+  <div class="vids" role="group" aria-label="Deployment videos">
+    <figure><video controls preload="none" poster="../assets/img/fcil/force-conditioned-poster.jpg" src="../assets/img/fcil/force-conditioned.mp4" aria-label="Deployment with force conditioning"></video><figcaption>With force (ours)</figcaption></figure>
+    <figure><video controls preload="none" poster="../assets/img/fcil/without-force-poster.jpg" src="../assets/img/fcil/without-force.mp4" aria-label="Deployment without force, pose only"></video><figcaption>Without force</figcaption></figure>
+  </div>
+</div></section>
+</main>
+</body>
+</html>

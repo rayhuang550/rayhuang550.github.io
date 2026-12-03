@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raymond Huang</title>
+<meta name="description" content="How to reach Raymond Huang.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=JetBrains+Mono:wght@400;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <nav aria-label="Main"><ul>
+    <li><a href="index.html"><i aria-hidden="true">01</i>Home</a></li>
+    <li><a href="index.html#projects"><i aria-hidden="true">02</i>Projects</a></li>
+    <li><a href="about.html"><i aria-hidden="true">03</i>About</a></li>
+    <li><a href="resume.html"><i aria-hidden="true">04</i>Resume</a></li>
+    <li><a href="contact.html" aria-current="page"><i aria-hidden="true">05</i>Contact</a></li>
+  </ul></nav>
+</header>
+<main id="main">
+<section class="head contact">
+  <h1>Contact</h1>
+  <div class="to">
+    <div class="lab">Email</div>
+    <a class="mail" href="mailto:raymond.tingrui.huang@gmail.com" data-copy="raymond.tingrui.huang@gmail.com" title="Copy email address">raymond.tingrui.huang@gmail.com</a>
+  </div>
+  <div class="meta strip">
+    <div><div class="lab">GitHub</div><p><a class="link" href="https://github.com/rayhuang550">github.com/rayhuang550</a></p></div>
+    <div><div class="lab">Based in</div><p>Atlanta, Georgia</p></div>
+    <div><div class="lab">Looking for</div><p>Summer 2027 internships and research programs</p></div>
+  </div>
+</section>
+</main>
+<div class="toast" role="status" aria-live="polite"></div>
+<script>
+// Clicking the address copies it and slides a "Copied" note up in the bottom right corner.
+// If the browser won't copy, the link opens the mail app as usual.
+(()=>{
+  const a=document.querySelector('.mail'),t=document.querySelector('.toast');
+  let timer;
+  a.addEventListener('click',async e=>{
+    e.preventDefault();
+    try{await navigator.clipboard.writeText(a.dataset.copy)}catch(err){location.href=a.href;return}
+    t.textContent='Copied';
+    t.classList.add('on');
+    clearTimeout(timer);
+    timer=setTimeout(()=>t.classList.remove('on'),2000);
+  });
+})();
+</script>
+</body>
+</html>

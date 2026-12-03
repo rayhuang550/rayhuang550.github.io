@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raymond Huang</title>
+<meta name="description" content="Raymond Huang, electrical engineering student at Georgia Tech working on robot learning, embedded systems and controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=JetBrains+Mono:wght@400;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <nav aria-label="Main"><ul>
+    <li><a href="index.html" aria-current="page"><i aria-hidden="true">01</i>Home</a></li>
+    <li><a href="#projects"><i aria-hidden="true">02</i>Projects</a></li>
+    <li><a href="about.html"><i aria-hidden="true">03</i>About</a></li>
+    <li><a href="resume.html"><i aria-hidden="true">04</i>Resume</a></li>
+    <li><a href="contact.html"><i aria-hidden="true">05</i>Contact</a></li>
+  </ul></nav>
+</header>
+<main id="main">
+<section class="hero">
+  <h1 class="vh">Raymond Huang</h1>
+  <p class="lede">I'm Raymond, a third-year electrical engineering student at Georgia Tech. <span>I've worked on embedded systems, drone control and robot learning.</span></p>
+  <div class="about-card" data-grow="page">
+    <div class="col">
+      <div class="lab">Details</div>
+      <dl class="kv">
+        <dt>Based in</dt><dd>Atlanta, Georgia</dd>
+        <dt>Graduating</dt><dd>B.S. Electrical Engineering, 2028</dd>
+        <dt>Looking for</dt><dd>Summer 2027 internships and research positions in robotics</dd>
+        <dt>Email</dt><dd><a class="link" href="mailto:raymond.tingrui.huang@gmail.com">raymond.tingrui.huang@gmail.com</a></dd>
+      </dl>
+    </div>
+    <div class="col">
+      <div class="lab">Experience</div>
+      <ul class="xp">
+        <li><span>Undergraduate researcher, GT LIDAR Lab</span><span>2026 to now</span></li>
+        <li><span>Research intern, Stevens RAL</span><span>Summer 2026</span></li>
+        <li><span>Teaching assistant, BU Physics</span><span>Spring 2026</span></li>
+        <li><span>Research intern, Stevens SAS Lab</span><span>Summer 2023</span></li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="lab">Skills</div>
+      <dl class="kv">
+        <dt>Programming</dt><dd>C++, Python, C, MATLAB, Verilog, Java, JavaScript</dd>
+        <dt>Robotics</dt><dd>ROS/ROS 2, PX4, MAVROS, Gazebo, Isaac Sim, OpenCV, PyTorch, YOLO</dd>
+        <dt>Embedded</dt><dd>ESP32, Arduino, Raspberry Pi, FPGAs, FreeRTOS, I2C, SPI, UART</dd>
+        <dt>Tools</dt><dd>Linux, Git, Fusion 360, AutoCAD, logic analyzer, oscilloscope</dd>
+      </dl>
+    </div>
+    <a class="cue" href="about.html" aria-label="About me">&gt; about</a>
+  </div>
+</section>
+
+<div class="band">
+<h2 class="sect-title" id="projects">Projects</h2>
+<section class="tiles" aria-label="Projects">
+  <a href="projects/petvision.html" data-year="2026"><div class="t ascii" data-grow role="img" aria-label="Spinning ASCII render of the PetVision feeder and its load-cell bowl" data-model="assets/models/petvision_full.bin" data-axis="base" data-tilt="22" data-start="200"></div><b>PetVision: AI-Powered Multi-Pet Feeder</b><span>1st place, IEEE SSCS Arduino Contest</span></a>
+  <a href="projects/force-conditioned-imitation.html" data-year="2026"><div class="t ascii" data-grow role="img" aria-label="Spinning ASCII render of the Kinova robot arm" data-model="assets/models/fcil.bin"></div><b>Force-conditioned imitation learning</b><span>Submitted to ICRA 2027</span></a>
+  <a href="projects/uav-ugv-coordination.html" data-year="2023"><div class="t ascii" data-grow role="img" aria-label="Spinning ASCII render of a quadcopter hovering over a Clearpath Jackal" data-model="assets/models/uav.bin" data-tilt="18" data-start="30"></div><b>UAV-UGV coordination using vision-based control</b><span>Poster at 2024 IEEE MIT URTC</span></a>
+  <a href="projects/discovery-project.html" data-year="2026"><div class="t ascii" data-grow role="img" aria-label="Spinning ASCII render of the Discovery Project controller with its USB cable" data-model="assets/models/discovery.bin" data-axis="base" data-tilt="10" data-start="40"></div><b>Discovery Project</b><span>ECE 1100 Feature</span></a>
+</section>
+</div>
+
+<div class="cta"><span>Hiring for summer 2027?</span><a class="btn" href="contact.html">Get in touch</a></div>
+</main>
+<script>
+// Top bar: Projects is the current tab once its heading scrolls near the top, until the tiles scroll away.
+// If the page is too short for the heading to get there, reaching the bottom counts.
+(()=>{
+  const home=document.querySelector('.bar a[href="index.html"]'),proj=document.querySelector('.bar a[href="#projects"]');
+  const start=document.getElementById('projects'),end=document.querySelector('#projects + .tiles');
+  const update=()=>{
+    const y=Math.min(innerHeight*.3,240),top=start.getBoundingClientRect().top,bottom=end.getBoundingClientRect().bottom;
+    const atEnd=scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+    const inside=top<=y?bottom>y:atEnd;
+    if(inside){home.removeAttribute('aria-current');proj.setAttribute('aria-current','location')}
+    else{proj.removeAttribute('aria-current');home.setAttribute('aria-current','page')}
+  };
+  addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  update();
+})();
+</script>
+<script src="assets/ascii3d.js" defer></script>
+</body>
+</html>
