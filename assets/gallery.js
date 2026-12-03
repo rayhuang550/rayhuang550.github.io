@@ -62,7 +62,7 @@
       <button type="button" class="side prev" data-s="-1" aria-label="Earlier stage">&larr;</button>
       <button type="button" class="side next" data-s="1" aria-label="Later stage">&rarr;</button></div></div>
     <div class="strip" hidden></div>
-    <div class="info"><p><b></b><span></span></p><div class="ctl"><span class="n"></span>
+    <div class="info"><p><b></b><span></span><span class="award"></span></p><div class="ctl"><span class="n"></span>
       <button type="button" data-d="-1" aria-label="Previous artwork">&larr;</button>
       <button type="button" data-d="1" aria-label="Next artwork">&rarr;</button>
       <button type="button" class="x" aria-label="Close viewer">esc &times;</button></div></div>`;
@@ -110,7 +110,9 @@
       pre.decode().then(() => { if (cur === k && stg === stages.length - 1) pic.src = pre.src; }).catch(() => {});
     }
     info.querySelector('b').textContent = cap.querySelector('b').textContent;
-    info.querySelector('p span').textContent = cap.lastChild.textContent.trim();
+    // the medium is the caption's bare text; an award, if any, sits in its own span
+    info.querySelector('p span').textContent = [...cap.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim();
+    info.querySelector('.award').textContent = cap.querySelector('.award')?.textContent || '';
     $('.n').textContent = `${cur + 1} / ${figs.length}`;
     const staged = stages.length > 1;
     frame.classList.toggle('staged', staged);

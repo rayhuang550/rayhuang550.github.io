@@ -402,6 +402,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   font-size:var(--label);line-height:1.4;color:rgba(255,255,255,.82);background:linear-gradient(transparent,rgba(0,0,0,.55));
   opacity:0;transition:opacity .2s ease}
 .gallery figcaption b{display:block;font-weight:400;font-size:14.5px;color:#fff}
+.gallery figcaption .award{display:block;margin-top:5px;color:#fff}
 .gallery figure:hover figcaption,.gallery a:focus-visible+figcaption{opacity:1}
 /* full-size viewer: the picture over a near-white backdrop, a filmstrip of progress stages when the piece has
    them, then title and controls along the bottom */
@@ -435,6 +436,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .viewer .info{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding-top:14px;cursor:default}
 .viewer .info b{font-weight:400;font-size:var(--row);letter-spacing:-.015em}
 .viewer .info span{margin-left:12px;color:var(--mute);font-size:var(--label)}
+.viewer .info .award{padding-left:12px;border-left:1px solid var(--line);color:var(--ink)}
+.viewer .info .award:empty{display:none}
 .viewer .ctl{display:flex;align-items:baseline;gap:18px;font:400 13px/1 var(--mono);color:var(--mute);white-space:nowrap}
 .viewer .ctl button{padding:4px 0;transition:color .2s ease}
 .viewer .ctl button:hover{color:var(--acc)}
@@ -476,6 +479,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .about-card .cue{margin-top:0}
   .viewer .info{flex-direction:column;gap:10px}
   .viewer .info span{display:block;margin:2px 0 0}
+  .viewer .info .award{padding-left:0;border-left:0}
   .head.split h1,.head.split .meta{grid-column:1/-1}
   .head.split .meta{margin-top:36px}
   .meta.strip,.head.proj .meta{grid-template-columns:1fr 1fr}
